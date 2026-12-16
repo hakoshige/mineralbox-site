@@ -47,16 +47,16 @@
 <div id="contents"></div>
 
 <div class="note">
-  <p><strong>MineralBox をインストールしたら、このページに戻ってきてください。</strong></p>
-  <p>アプリを入れただけでは、この標本のデータは運ばれません。インストールを終えてからもう一度このページを開くと、アプリが立ち上がって取り込みに進みます。ブラウザの履歴から開き直せます。</p>
+  <p><strong>アプリで標本を受け取るには</strong></p>
+  <p>このページのリンクをコピーして、MineralBox の「標本を追加」から「リンクから受け取る」を選び、貼り付けてください。アプリをまだお持ちでない場合は、インストール後にこのページに戻ってください。</p>
   <p><a href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で MineralBox を入手する</a></p>
 </div>
 
 <p>
   <button id="copy" type="button">このページのリンクをコピー</button>
-  <span id="copied" hidden>コピーしました</span>
+  <span id="copied" role="status" hidden>コピーしました</span>
 </p>
-<p class="lead">リンクを見失ったときは、アプリの「設定 → データ → テキストを貼り付けて取り込む」に貼り付けても取り込めます。</p>
+<p class="lead">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</p>
 
 <footer>
   この情報はリンクの「#」より後ろに入っていて、サーバーには送られません。このページは通信も記録もしません。<br>
@@ -66,7 +66,8 @@
 <script>
 const RS = '\x1e';
 const US = '\x1f';
-const SUPPORTED_VERSION = 1;
+// v2 adds fields after the v1 preview fields. Keep prices and notes out of the preview.
+const SUPPORTED_VERSION = 2;
 
 function fromBase64Url(text) {
   const padded = text.replace(/-/g, '+').replace(/_/g, '/');
@@ -121,7 +122,7 @@ async function decodeFragment(hash) {
 
 const MESSAGES = {
   notTransferCode: 'このリンクには標本の情報が入っていません。売り手が出したQRコードをもう一度読み取ってください。',
-  newerVersion: 'このリンクは新しい版で作られています。MineralBox を最新にすると読めます。',
+  newerVersion: 'このページでは表示できない新しい形式です。最新版のMineralBoxで取り込みをお試しください。',
   corrupt: 'リンクが途中で切れているようです。売り手にもう一度QRコードを出してもらってください。',
   empty: 'このリンクには標本が1点も入っていません。',
   unsupported: 'このブラウザでは中身を表示できませんでしたが、アプリでは取り込めます。',
@@ -165,7 +166,7 @@ function render(result) {
   if (result.total > 1) {
     const note = document.createElement('p');
     note.className = 'lead';
-    note.textContent = '残りの枚のQRコードも読み取ると、アプリが全部をまとめて取り込みます。';
+    note.textContent = '複数枚に分かれている場合は、残りのQRコードもアプリで読み取ってください。';
     contents.appendChild(note);
   }
 }
@@ -173,15 +174,21 @@ function render(result) {
 // リンクは画面に出さない。標本の情報が入っているぶん 900 字近くになり、
 // 読めない文字列の壁が出ると、ページが壊れているように見える。
 // 受け渡しはコピーのボタンだけで足りる。
+let copyTimer;
 document.getElementById('copy').addEventListener('click', async () => {
+  clearTimeout(copyTimer);
   try {
     await navigator.clipboard.writeText(location.href);
   } catch (e) {
+    const status = document.getElementById('copied');
+    status.textContent = 'コピーできませんでした。ブラウザのアドレス欄からリンクをコピーしてください。';
+    status.hidden = false;
     return;
   }
   const copied = document.getElementById('copied');
+  copied.textContent = 'コピーしました';
   copied.hidden = false;
-  setTimeout(() => { copied.hidden = true; }, 4000);
+  copyTimer = setTimeout(() => { copied.hidden = true; }, 4000);
 });
 
 if (typeof DecompressionStream === 'undefined') {
