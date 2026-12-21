@@ -12,6 +12,7 @@
     padding: 48px 20px;
     max-width: 34rem;
     font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    overflow-wrap: anywhere;
     line-height: 1.9;
   }
   h1 { font-size: 1.5rem; letter-spacing: 0.08em; margin-bottom: 0.2em; }
@@ -29,39 +30,43 @@
   }
   button {
     font: inherit;
-    padding: 0.4em 1em;
+    padding: 0.4em min(1em, 5vw);
     border-radius: 4px;
     border: 1px solid currentColor;
     background: transparent;
     color: inherit;
     cursor: pointer;
   }
-  footer { margin-top: 3em; font-size: 0.85rem; opacity: 0.6; }
+  footer { margin-top: 3em; font-size: 0.85rem; opacity: 0.86; }
+  .warning { display: block; margin: 0 0 0.6em; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; border-style: dashed; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  #copied:not([hidden]) { display: block; margin-top: 0.4em; }
 </style>
 </head>
 <body>
 
 <h1>標本を受け取る</h1>
-<p class="lead" id="lead">読み込んでいます…</p>
+<p class="lead" id="lead" role="status">読み込んでいます…</p>
 
 <div id="contents"></div>
 
+<p>
+  <span class="warning" id="copy-warning">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</span>
+  <button id="copy" type="button" disabled aria-describedby="copy-warning">リンクをコピー</button>
+  <span id="copied" role="status" hidden>コピーしました</span>
+</p>
+
 <div class="note">
   <p><strong>アプリで標本を受け取るには</strong></p>
-  <p>標本の情報が入ったリンクを開いたら、「このページのリンクをコピー」を押してください。MineralBox の「その他」→「リンクから受け取る」を開き、リンクを貼り付けて「取り込む」を押します。</p>
+  <p>標本の情報が入ったリンクを開いたら、「リンクをコピー」を押してください。MineralBox の「その他」→「リンクから受け取る」を開き、リンクを貼り付けて「取り込む」を押します。</p>
   <p>「その他」に見当たらないときは、標本一覧の右上の「＋」→「リンクから受け取る」を開いてください。</p>
   <p>アプリをまだお持ちでない場合は、インストール後にこのページに戻ってください。</p>
   <p><a href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で MineralBox を入手する</a></p>
 </div>
 
-<p>
-  <button id="copy" type="button">このページのリンクをコピー</button>
-  <span id="copied" role="status" hidden>コピーしました</span>
-</p>
-<p class="lead">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</p>
-
 <footer>
-  この情報はリンクの「#」より後ろに入っていて、サーバーには送られません。このページは通信も記録もしません。<br>
+  リンクの「#」より後ろの標本情報は、このブラウザで読み取ります。通常のページの読み込み時には、この部分はサーバーに送られません。配信元の GitHub Pages は、安全管理のため接続元の IP アドレスを記録します。<br>
   <a href="../index.html">MineralBox について</a> ・ <a href="../privacy-policy.html">プライバシーポリシー</a>
 </footer>
 
@@ -127,7 +132,7 @@ const MESSAGES = {
   newerVersion: 'このページでは表示できない新しい形式です。最新版のMineralBoxで取り込みをお試しください。',
   corrupt: 'リンクが途中で切れているようです。売り手にもう一度QRコードを出してもらってください。',
   empty: 'このリンクには標本が1点も入っていません。',
-  unsupported: 'このブラウザでは中身を表示できませんでしたが、アプリでは取り込めます。',
+  unsupported: 'このブラウザでは中身を表示できませんでした。アプリで取り込みをお試しください。',
 };
 
 function render(result) {
@@ -177,27 +182,173 @@ function render(result) {
 // 読めない文字列の壁が出ると、ページが壊れているように見える。
 // 受け渡しはコピーのボタンだけで足りる。
 let copyTimer;
-document.getElementById('copy').addEventListener('click', async () => {
-  clearTimeout(copyTimer);
-  try {
-    await navigator.clipboard.writeText(location.href);
-  } catch (e) {
-    const status = document.getElementById('copied');
-    status.textContent = 'コピーできませんでした。ブラウザのアドレス欄からリンクをコピーしてください。';
-    status.hidden = false;
+const IS_JA = (document.documentElement.lang || '').toLowerCase().startsWith('ja');
+const COPY_TEXT = IS_JA
+  ? {
+      loading: '読み込んでいます…',
+      copied: 'コピーしました',
+      failed: 'コピーできませんでした。ブラウザのアドレス欄からリンク全体をコピーしてください。',
+      writing: 'コピーしています…',
+      pending: '前のリンクをコピー中です。完了するまでお待ちください。まだ貼り付けないでください。',
+      stale: '前のリンクのコピー処理が終了しました。このリンクを改めてコピーしてください。',
+    }
+  : {
+      loading: 'Reading link…',
+      copied: 'Link copied.',
+      failed: 'Could not copy automatically. Copy the full link from the address bar instead.',
+      writing: 'Copying…',
+      pending: 'The previous link is still being copied. Please wait and do not paste yet.',
+      stale: 'Copying of the previous link has finished. Please copy this link again.',
+    };
+const copyButton = document.getElementById('copy');
+const copiedStatus = document.getElementById('copied');
+let generation = 0;
+let shownUrl = '';
+let reviewedUrl = '';
+let activeWrite = null;
+let decoding = false;
+let staleCopy = false;
+let statusSeq = 0;
+
+function setStatus(text) {
+  clearCopyStatus();
+  copiedStatus.textContent = text;
+  copiedStatus.hidden = false;
+}
+
+// A write for an earlier link ended. Never report its result for this page;
+// ask for a fresh copy once the current link is reviewed.
+function releaseStale() {
+  staleCopy = true;
+  if (location.href !== shownUrl) {
+    refresh();
     return;
   }
-  const copied = document.getElementById('copied');
-  copied.textContent = 'コピーしました';
-  copied.hidden = false;
-  copyTimer = setTimeout(() => { copied.hidden = true; }, 4000);
+  clearCopyStatus();
+  if (decoding) return;
+  staleCopy = false;
+  if (reviewedUrl && reviewedUrl === location.href) {
+    copyButton.disabled = false;
+    setStatus(COPY_TEXT.stale);
+  }
+}
+
+function clearCopyStatus() {
+  statusSeq++;
+  clearTimeout(copyTimer);
+  copiedStatus.hidden = true;
+  copiedStatus.textContent = '';
+}
+
+// Non-empty link that looks like a transfer code, even if it cannot be previewed here.
+function hasImportableShape(hash) {
+  const cut = hash.indexOf('.');
+  const version = Number(hash.slice(1, cut));
+  return hash.charAt(0) === '#' && cut > 1 && cut < hash.length - 1
+    && Number.isInteger(version) && version >= 1
+    && (version > SUPPORTED_VERSION
+      || (/^[A-Za-z0-9_-]+$/.test(hash.slice(cut + 1)) && (hash.length - cut - 1) % 4 !== 1));
+}
+
+function syncIfChanged() {
+  if (location.href !== shownUrl) refresh();
+}
+
+function supportsDeflateRaw() {
+  try {
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function refresh() {
+  const gen = ++generation;
+  const url = location.href;
+  const hash = location.hash;
+  shownUrl = url;
+  reviewedUrl = '';
+  copyButton.disabled = true;
+  clearCopyStatus();
+  document.getElementById('contents').textContent = '';
+  decoding = true;
+  if (activeWrite) setStatus(COPY_TEXT.pending);
+  document.getElementById('lead').textContent = COPY_TEXT.loading;
+
+  const finish = (result) => {
+    if (gen !== generation) return;
+    if (location.href !== url) {
+      syncIfChanged();
+      return;
+    }
+    decoding = false;
+    const notify = staleCopy;
+    staleCopy = false;
+    render(result);
+    const manualOk = (result.error === 'unsupported' || result.error === 'newerVersion')
+      && hasImportableShape(hash);
+    if (!result.error || manualOk) {
+      reviewedUrl = url;
+      if (!activeWrite) {
+        copyButton.disabled = false;
+        if (notify) setStatus(COPY_TEXT.stale);
+      }
+    } else {
+      copyButton.disabled = true;
+    }
+  };
+
+  if (!supportsDeflateRaw()) {
+    finish({ error: hasImportableShape(hash) ? 'unsupported' : 'notTransferCode' });
+  } else {
+    decodeFragment(hash)
+      .then((result) => result, () => ({ error: 'corrupt' }))
+      .then(finish);
+  }
+}
+
+copyButton.addEventListener('click', async () => {
+  if (copyButton.disabled || activeWrite) return;
+  const target = reviewedUrl;
+  const gen = generation;
+  if (!target || location.href !== target) {
+    syncIfChanged();
+    return;
+  }
+  clearCopyStatus();
+  const token = {};
+  activeWrite = token;
+  copyButton.disabled = true;
+  setStatus(COPY_TEXT.writing);
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(target);
+    ok = true;
+  } catch (e) {
+    ok = false;
+  }
+  if (activeWrite === token) activeWrite = null;
+  if (gen !== generation || location.href !== target) {
+    releaseStale();
+    return;
+  }
+  copiedStatus.textContent = ok ? COPY_TEXT.copied : COPY_TEXT.failed;
+  copiedStatus.hidden = false;
+  copyButton.disabled = false;
+  if (ok) { const seq = statusSeq; copyTimer = setTimeout(() => { if (seq === statusSeq) clearCopyStatus(); }, 4000); }
 });
 
-if (typeof DecompressionStream === 'undefined') {
-  render({ error: 'unsupported' });
-} else {
-  decodeFragment(location.hash).then(render).catch(() => render({ error: 'corrupt' }));
-}
+window.addEventListener('hashchange', syncIfChanged);
+window.addEventListener('popstate', syncIfChanged);
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    // Keep any outstanding clipboard lock; the write's own completion releases it.
+    refresh();
+  }
+});
+
+refresh();
 </script>
 
 </body>
