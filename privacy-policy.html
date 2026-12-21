@@ -34,12 +34,15 @@
   }
   code { background: #f3f4f6; padding: .1rem .35rem; border-radius: 3px; font-size: .9em; }
   .lead { font-weight: 600; }
-</style>
+.lang{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;box-sizing:border-box;padding:.5rem 1.25rem;border:2px solid #005c53;border-radius:.5rem;background:#005c53;color:#fff;font-weight:700;text-decoration:none}
+main,a{overflow-wrap:anywhere}a:focus-visible{outline:3px solid CanvasText;outline-offset:3px;border-radius:2px}footer{margin-top:2rem;padding-top:1rem;border-top:1px solid}nav ul{display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;margin:0;padding:0}nav li{margin:0}nav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box;padding:.5rem .75rem}a:link,a:visited{color:#005c53}a.lang:link,a.lang:visited{color:#fff}@media(prefers-color-scheme:dark){a:link,a:visited{color:#8fd8cd}}</style>
 </head>
 <body>
+<nav aria-label="言語"><a class="lang" lang="en" hreflang="en" href="en/privacy.html">English</a></nav>
+<main>
 
 <h1>プライバシーポリシー</h1>
-<p class="updated">MineralBox（ミネラルボックス）／ 制定日: 2026年8月6日 ／ 改定日: 2026年12月21日</p>
+<p class="updated">MineralBox（ミネラルボックス）／ 制定日: 2026年8月6日 ／ 改定日: 2026年12月22日</p>
 
 <p>
 MineralBoxは、登録した標本の記録や写真を端末内に保存します。開発者のサーバーにこれらを自動送信することはありません。広告配信用のSDKや、開発者向けの外部アクセス解析・クラッシュ報告サービスは導入していません。購入状態の確認や価格の取得などにはGoogle Playとの通信が発生します。詳しくは第5節をご覧ください。
@@ -62,7 +65,7 @@ MineralBoxは、登録した標本の記録や写真を端末内に保存しま�
 <h2>2. 端末内に保存される情報</h2>
 
 <p>
-標本や写真に加え、一部の機能の利用回数と集計開始日を端末内に記録しています。この集計は開発者へ自動送信されず、生成されるサポート用メールにも含まれません。「利用状況をコピー」を押したときだけ、利用状況レポートとして端末のクリップボードにコピーされます。貼り付ける前に内容をご確認ください。コピーした内容をご自身で共有した場合は、選択した送信先に送られます。
+標本や写真に加え、一部の機能の利用回数と集計開始日を端末内に記録しています。この集計は開発者へ自動送信されず、生成されるサポート用メールにも含まれません。アプリ内に「利用状況をコピー」が表示され、それを押したときだけ、この集計に加え、診断情報（アプリ・OS・データベースの版、取得できる場合は標本件数）が、利用状況レポートとして端末のクリップボードにコピーされます。貼り付ける前に内容をご確認ください。コピーした内容をご自身で共有した場合は、選択した送信先に送られます。
 </p>
 
 <table>
@@ -122,8 +125,8 @@ MineralBoxは、登録した標本の記録や写真を端末内に保存しま�
 <p>
 端末内に保存済みの写真を標本に登録する場合は、Android 標準の写真選択画面（フォトピッカー）を利用します。
 そのため、<strong>写真ライブラリを読み取る権限（<code>READ_MEDIA_IMAGES</code> など）は要求しません</strong>。
-本アプリが受け取るのは、利用者がその画面で選んだ写真だけであり、
-ライブラリ全体を読み取ることは技術的にできません。
+本アプリが受け取るのは、利用者がその画面で選んだ写真だけです。
+このアプリは写真ライブラリ全体へのアクセスを要求しません。
 バックアップファイルの書き出し・読み込みも、同様に端末標準のファイル選択画面を利用するため、
 ストレージへのアクセス権限は要求しません。
 </p>
@@ -149,7 +152,7 @@ MineralBoxは、登録した標本の記録や写真を端末内に保存しま�
 購入手続きおよび支払い情報の取り扱いは Google LLC が行い、
 開発者がアプリを通じてクレジットカード番号を受け取ることはありません。
 Google Play における個人情報の取り扱いについては、
-Google のプライバシーポリシーをご確認ください。
+<a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>をご確認ください。
 </p>
 
 <p>
@@ -164,7 +167,7 @@ Google のプライバシーポリシーをご確認ください。
 <h2>6. お問い合わせ情報の管理</h2>
 
 <p>
-お問い合わせ情報は、回答・調査・紛争対応に必要な期間保管し、不要になった情報は削除します。法令に基づき保存が必要な場合はその期間保管します。受信情報は対応に必要な担当者だけが扱い、メールアカウントのアクセスを管理します。ご自身の問い合わせ情報の開示・訂正・削除等のご相談は、hakoshige.app@gmail.comまでご連絡ください。法令に従い対応します。
+お問い合わせ情報は、回答・調査・紛争対応に必要な期間保管し、不要になった情報は削除します。法令に基づき保存が必要な場合はその期間保管します。受信情報は対応に必要な担当者だけが扱い、メールアカウントのアクセスを管理します。ご自身の問い合わせ情報の開示・訂正・削除等のご相談は、<a href="mailto:hakoshige.app@gmail.com">hakoshige.app@gmail.com</a>までご連絡ください。法令に従い対応します。個人情報を取り扱う事業者の氏名・住所と、個人情報の安全管理措置の概要についても、同じ窓口にご請求いただければ遅滞なくメールでお答えします。
 </p>
 
 <h2>7. 本ポリシーの変更</h2>
@@ -181,9 +184,13 @@ Google のプライバシーポリシーをご確認ください。
 </p>
 
 <p>
-MineralBox 開発者<br>
+MineralBox 開発者: hakoshige<br>
 <a href="mailto:hakoshige.app@gmail.com">hakoshige.app@gmail.com</a>
 </p>
 
+</main>
+<footer><nav aria-label="関連ページ"><ul>
+<li><a href="terms.html">利用規約</a></li>
+<li><a href="tokusho.html">特定商取引法に基づく表示</a></li></ul></nav></footer>
 </body>
 </html>
