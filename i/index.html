@@ -42,6 +42,18 @@
   button:disabled { opacity: 0.5; cursor: not-allowed; border-style: dashed; }
   button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   #copied:not([hidden]) { display: block; margin-top: 0.4em; }
+  #actions { margin: 1em 0; }
+  #actions button { display: block; width: 100%; min-height: 48px; overflow-wrap: anywhere; }
+  /* display:block が hidden 属性に勝たないようにする */
+  #actions [hidden] { display: none; }
+  #open-app { background: #005c53; border-color: #005c53; color: #fff; }
+  #open-help { margin: 0.6em 0 0; }
+  /* 起動ボタンが出ている間だけ、注意文との間に区切りを取る */
+  #open-app:not([hidden]) ~ #copy-warning { margin-top: 1.4em; }
+  #open-app { word-break: keep-all; }
+  @media (prefers-color-scheme: dark) {
+    #open-app { background: #8fd8cd; border-color: #8fd8cd; color: #10302c; }
+  }
 </style>
 </head>
 <body>
@@ -51,14 +63,16 @@
 
 <div id="contents"></div>
 
-<p>
+<section id="actions" aria-label="受取方法">
+  <button id="open-app" type="button" hidden>MineralBoxで<wbr>開く</button>
+  <p id="open-help" role="status" hidden></p>
   <span class="warning" id="copy-warning">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</span>
   <button id="copy" type="button" disabled aria-describedby="copy-warning">リンクをコピー</button>
   <span id="copied" role="status" hidden>コピーしました</span>
-</p>
+</section>
 
 <div class="note">
-  <p><strong>アプリで標本を受け取るには</strong></p>
+  <p><strong id="note-title">アプリで標本を受け取るには</strong><strong id="manual" hidden>アプリが開かない場合</strong></p>
   <p>標本の情報が入ったリンクを開いたら、「リンクをコピー」を押してください。MineralBox の「その他」→「リンクから受け取る」を開き、リンクを貼り付けて「取り込む」を押します。</p>
   <p>「その他」に見当たらないときは、標本一覧の右上の「＋」→「リンクから受け取る」を開いてください。</p>
   <p>アプリをまだお持ちでない場合は、インストール後にこのページに戻ってください。</p>
@@ -87,11 +101,13 @@ function fromBase64Url(text) {
 async function inflateRaw(bytes) {
   const stream = new Blob([bytes]).stream()
     .pipeThrough(new DecompressionStream('deflate-raw'));
-  return new TextDecoder('utf-8').decode(await new Response(stream).arrayBuffer());
+  return new TextDecoder('utf-8', { fatal: true }).decode(await new Response(stream).arrayBuffer());
 }
 
 async function decodeFragment(hash) {
   const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  // アプリ側は展開より前に長さで弾く（transferMaxFragmentChars）。
+  if (raw.length > 4096) return { error: 'notTransferCode' };
   const cut = raw.indexOf('.');
   if (cut <= 0) return { error: 'notTransferCode' };
 
@@ -110,6 +126,19 @@ async function decodeFragment(hash) {
   const head = records.shift().split(US);
   // 項目は末尾にだけ増えるので、足りない位置は空として読む。
   const at = (fields, i) => (i < fields.length ? fields[i] : '');
+  // 枚数と組の印は、アプリが必ず拒む形をここでも拒む。枚数は int.tryParse が受ける書き方（10進・0x16進）だけ通す。
+  const INT_FORM = /^([+-]?\d+|0x[0-9a-f]+)$/i;
+  const partText = at(head, 0).trim();
+  const totalText = at(head, 1).trim();
+  if (!INT_FORM.test(partText) || !INT_FORM.test(totalText)) return { error: 'corrupt' };
+  const part = Number(partText);
+  const total = Number(totalText);
+  const group = at(head, 3);
+  if (!Number.isInteger(part) || !Number.isInteger(total)
+      || part < 1 || part > total || total > 99
+      || (group && (total === 1 || !/^[A-Za-z0-9_-]{16}$/.test(group)))) {
+    return { error: 'corrupt' };
+  }
   const specimens = records
     .filter((r) => r.length > 0)
     .map((r) => {
@@ -120,8 +149,8 @@ async function decodeFragment(hash) {
   if (specimens.length === 0) return { error: 'empty' };
 
   return {
-    part: Number(at(head, 0)) || 1,
-    total: Number(at(head, 1)) || 1,
+    part: part,
+    total: total,
     sellerName: at(head, 2),
     specimens: specimens,
   };
@@ -210,6 +239,114 @@ let decoding = false;
 let staleCopy = false;
 let statusSeq = 0;
 
+const openButton = document.getElementById('open-app');
+const openHelp = document.getElementById('open-help');
+const manual = document.getElementById('manual');
+const noteTitle = document.getElementById('note-title');
+const LAUNCH_KEY = 'mineralbox-launch-at';
+const HELP_TEXT = 'MineralBoxが開かないときは、アプリが入っているか確認してください。入っていなければ、下のGoogle Playから入手し、このページに戻ってもう一度押してください。';
+let openUrl = '';
+let openFreeToken = null;
+let lastLaunch = 0;
+let helpTimer = 0;
+
+// 起動先もフォールバックも、検査済みの部分から組み直す。「?…」は渡さない。
+function appIntent(url) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch (e) {
+    return '';
+  }
+  const code = parsed.hash.slice(1);
+  if (parsed.protocol !== 'https:' || parsed.host !== 'hakoshige.github.io'
+      || parsed.username || parsed.password
+      || (parsed.pathname !== '/mineralbox-site/i' && parsed.pathname !== '/mineralbox-site/i/')
+      || code.length > 4096 || !/^[12]\.[A-Za-z0-9_-]+$/.test(code)) return '';
+  const page = 'hakoshige.github.io' + parsed.pathname + '#' + code;
+  return 'intent://' + page
+    + '#Intent;scheme=https;package=com.hakoshige.mineralbox;S.browser_fallback_url='
+    + encodeURIComponent('https://' + page) + ';end';
+}
+
+// アプリ内ブラウザ（; wv)）は intent: を処理できないことがあるので出さない。
+function canLaunchHere(url) {
+  const ua = navigator.userAgent;
+  return /\bAndroid\b/i.test(ua) && !/; wv\)/.test(ua) && !!appIntent(url);
+}
+
+// コピーが 5 秒たっても返らない時は、起動側の錠だけ外す。
+function copyBlocksOpen() {
+  return !!activeWrite && activeWrite !== openFreeToken;
+}
+
+function syncOpen() {
+  openButton.hidden = manual.hidden = !openUrl;
+  noteTitle.hidden = !!openUrl;
+  openButton.disabled = !openUrl || decoding || copyBlocksOpen() || openUrl !== location.href;
+}
+
+function clearHelp() {
+  clearTimeout(helpTimer);
+  helpTimer = 0;
+  openHelp.hidden = true;
+  openHelp.textContent = '';
+}
+
+function showHelp() {
+  openHelp.textContent = HELP_TEXT;
+  openHelp.hidden = false;
+}
+
+function clearLaunchMark() {
+  try {
+    sessionStorage.removeItem(LAUNCH_KEY);
+  } catch (e) {}
+}
+
+// 起動直後に読み直されたか。最初の読み込みで1回だけ読み、読めたら必ず消す。
+let returnedFromLaunch = false;
+try {
+  const mark = sessionStorage.getItem(LAUNCH_KEY);
+  if (mark !== null) {
+    sessionStorage.removeItem(LAUNCH_KEY);
+    const age = Date.now() - Number(mark);
+    returnedFromLaunch = age >= 0 && age <= 10000;
+  }
+} catch (e) {}
+
+openButton.addEventListener('click', (event) => {
+  if (!event.isTrusted || !openUrl || decoding || copyBlocksOpen() ||
+      openUrl !== location.href || reviewedUrl !== openUrl || shownUrl !== openUrl) {
+    syncIfChanged();
+    return;
+  }
+  const now = Date.now();
+  const gap = now - lastLaunch;
+  if (gap >= 0 && gap < 2000) return;
+  const target = appIntent(openUrl);
+  if (!target) return;
+  lastLaunch = now;
+  try {
+    sessionStorage.setItem(LAUNCH_KEY, String(now));
+  } catch (e) {}
+  clearHelp();
+  helpTimer = setTimeout(() => {
+    if (document.visibilityState === 'visible') showHelp();
+  }, 3000);
+  location.assign(target);
+});
+
+// ページ離脱でも hidden は来る。ここで印は消さず、3秒の案内だけ取り消す。
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    clearTimeout(helpTimer);
+    helpTimer = 0;
+  } else {
+    clearLaunchMark();
+  }
+});
+
 function setStatus(text) {
   clearCopyStatus();
   copiedStatus.textContent = text;
@@ -242,6 +379,7 @@ function clearCopyStatus() {
 
 // Non-empty link that looks like a transfer code, even if it cannot be previewed here.
 function hasImportableShape(hash) {
+  if (hash.length > 4097) return false;
   const cut = hash.indexOf('.');
   const version = Number(hash.slice(1, cut));
   return hash.charAt(0) === '#' && cut > 1 && cut < hash.length - 1
@@ -267,6 +405,11 @@ function refresh() {
   const gen = ++generation;
   const url = location.href;
   const hash = location.hash;
+  const afterLaunch = returnedFromLaunch;
+  returnedFromLaunch = false;
+  openUrl = '';
+  syncOpen();
+  clearHelp();
   shownUrl = url;
   reviewedUrl = '';
   copyButton.disabled = true;
@@ -290,6 +433,14 @@ function refresh() {
       && hasImportableShape(hash);
     if (!result.error || manualOk) {
       reviewedUrl = url;
+      if (!result.error && canLaunchHere(url)) {
+        openUrl = url;
+        syncOpen();
+        if (afterLaunch) {
+          showHelp();
+          openHelp.scrollIntoView({ block: 'nearest' });
+        }
+      }
       if (!activeWrite) {
         copyButton.disabled = false;
         if (notify) setStatus(COPY_TEXT.stale);
@@ -319,6 +470,13 @@ copyButton.addEventListener('click', async () => {
   clearCopyStatus();
   const token = {};
   activeWrite = token;
+  setTimeout(() => {
+    if (activeWrite === token) {
+      openFreeToken = token;
+      syncOpen();
+    }
+  }, 5000);
+  syncOpen();
   copyButton.disabled = true;
   setStatus(COPY_TEXT.writing);
   let ok = false;
@@ -329,6 +487,7 @@ copyButton.addEventListener('click', async () => {
     ok = false;
   }
   if (activeWrite === token) activeWrite = null;
+  syncOpen();
   if (gen !== generation || location.href !== target) {
     releaseStale();
     return;
