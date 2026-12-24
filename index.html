@@ -3,58 +3,385 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MineralBox（ミネラルボックス）｜鉱物コレクションを記録して眺めるAndroidアプリ</title>
-<meta name="description" content="MineralBox（ミネラルボックス）は、鉱物標本や天然石を写真と一緒に記録して、額に入れて眺められるAndroidアプリです。Google Playで配信中。50点まで無料で登録できます。">
+<title>MineralBox（ミネラルボックス）｜集めた鉱物を飾って眺める Android アプリ</title>
+<meta name="description" content="鉱物標本や天然石の写真を、額やガラスケースに入れて飾れる Android アプリです。産地や買ったお店も一緒に残せます。標本50点まで無料で使えます。">
 <link rel="canonical" href="https://hakoshige.github.io/mineralbox-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MineralBox">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="MineralBox（ミネラルボックス）｜集めた鉱物を飾って眺める Android アプリ">
+<meta property="og:description" content="鉱物標本や天然石の写真を、額やガラスケースに入れて飾れる Android アプリです。産地や買ったお店も一緒に残せます。標本50点まで無料で使えます。">
+<meta property="og:url" content="https://hakoshige.github.io/mineralbox-site/">
+<meta property="og:image" content="https://hakoshige.github.io/mineralbox-site/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ガラスケースに飾ったアメジストの写真と「しまったままの鉱物、ありませんか？」の文字">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00050B">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gothic-bold.ttf" as="font" type="font/ttf" crossorigin>
 <style>
-  :root { color-scheme: light dark; }
-  body {
-    margin: 0 auto;
-    padding: 48px 20px;
-    max-width: 34rem;
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
-    line-height: 1.9;
-  }
-  h1 { font-size: 1.5rem; letter-spacing: 0.08em; margin-bottom: 0.2em; }
-  .lead { margin-top: 0; opacity: 0.75; }
-  .get { margin: 1.8em 0 2.2em; }
-  .get a {
-    display: inline-block;
-    padding: 0.6em 1.4em;
-    border: 1px solid currentColor;
-    border-radius: 6px;
-    color: inherit;
-    text-decoration: none;
-    word-break: keep-all;
-  }
-  .get a:hover { text-decoration: underline; }
-  .get a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-  .get small { display: block; margin-top: 0.5em; font-size: 0.85rem; opacity: 0.75; }
-  ul { padding-left: 1.2em; }
-  li { margin: 0.4em 0; }
-  footer { margin-top: 3em; font-size: 0.85rem; opacity: 0.6; }
+@font-face{font-family:"MB Gothic";font-weight:400;font-display:swap;src:url(fonts/gothic-regular.ttf) format("truetype")}
+@font-face{font-family:"MB Gothic";font-weight:700;font-display:swap;src:url(fonts/gothic-bold.ttf) format("truetype")}
+@font-face{font-family:"MB Mincho";font-weight:400;font-display:swap;src:url(fonts/mincho-regular.ttf) format("truetype")}
+
+:root{
+  --paper:#FCFCF9; --ink:#162420; --sub:#505B56; --line:#CDD3CB; --face:#F1F1EA; --green:#006158;
+  --case:#00050B; --navy:#0A2136; --cream:#FAF3E5; --mist:#B9C4CC; --gold:#EDC780;
+  --gothic:"MB Gothic","Noto Sans JP","Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --mincho:"MB Mincho","Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;
+  --side:max(20px,calc((100vw - 1120px)/2));
+  --gap:clamp(64px,9vw,128px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.8 var(--gothic);line-break:strict;overflow-wrap:anywhere;word-break:auto-phrase}
+img{display:block;width:100%;height:auto}
+h1,h2,h3,p,ul,dl,dd,figure,fieldset{margin:0;padding:0}
+ul{list-style:none}
+h1,h2{font-weight:700;line-height:1.28;text-wrap:balance}
+h2{font-size:min(clamp(1.75rem,1.35rem + 1.7vw,2.625rem),12.4vw)}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.note{font-size:.8125rem;line-height:1.6}
+
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:.6rem 1.75rem;border-radius:6px;
+  background:var(--gold);color:#0A2136;font-weight:700;font-size:1.0625rem;line-height:1.4;text-align:center;text-decoration:none}
+.play:hover{background:#F6D79C}
+.play:focus-visible{outline-color:var(--cream)}
+
+/* ---- ケースの中（最初の一画面） ---- */
+.hall{background:var(--case);color:var(--cream)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:0 .75rem;padding:.5rem var(--side);min-height:48px;line-height:1.4}
+.top img{width:26px;flex:none}
+.top b{font-size:1.0625rem}
+.top span{font-size:.8125rem;color:var(--mist)}
+.hero__text{padding:.75rem var(--side) 3.5rem}
+.hero h1{font-size:min(2.25rem,8.2vw);line-height:1.3}
+.hero h1 span{display:inline-block}
+.hero__lead{margin-top:.7rem;line-height:1.65}
+.hero .play{margin-top:1rem;width:100%}
+.hero__free{margin-top:.6rem;color:var(--mist)}
+.plate{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;padding:0 var(--side);color:var(--mist)}
+.stone{font-family:var(--mincho);font-weight:400;color:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  .hero__case img{animation:lamp 1.3s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes lamp{from{opacity:.18}}
+}
+
+@media (max-width:899px) and (max-height:720px){
+  .hero__case img{width:88%;margin:0 auto}
+  .hero__text{padding-top:.4rem}
+  .hero h1{font-size:min(2rem,8.2vw)}
+  .hero__lead{margin-top:.4rem}
+  .hero .play{margin-top:.75rem}
+}
+
+/* ---- 額を替える ---- */
+.rooms{--room:#FCFCF9;--fg:#162420;--fg2:#505B56;--on:#006158;--ln:#CDD3CB;
+  background:var(--room);color:var(--fg);padding:var(--gap) 0}
+.rooms:has([value=dark]:checked){--room:#16181B;--fg:#F3F4F1;--fg2:#B7BDBA;--on:#9ED8CC;--ln:#454A4E}
+.rooms:has([value=porcelain]:checked){--room:#FFFFFF;--fg:#14233D;--fg2:#4C586C;--on:#1F4A8C;--ln:#CBD3DF}
+.rooms:has([value=lapis]:checked){--room:#00050B;--fg:#FAF3E5;--fg2:#B9C4CC;--on:#EDC780;--ln:#2C4358}
+.rooms__head{padding:0 var(--side)}
+.rooms__head p{margin-top:.75rem;color:var(--fg2)}
+.stage{display:grid;margin-top:1.75rem}
+.stage img{grid-area:1/1;opacity:0;visibility:hidden}
+.stage .v-light,
+.rooms:has([value=dark]:checked) .v-dark,
+.rooms:has([value=porcelain]:checked) .v-porcelain,
+.rooms:has([value=lapis]:checked) .v-lapis{opacity:1;visibility:visible}
+.rooms:has(input:not([value=light]):checked) .v-light{opacity:0;visibility:hidden}
+.rooms__pick{border:0;min-width:0;padding:1rem var(--side) 0}
+.rooms__pick div{display:flex;flex-wrap:wrap;gap:8px}
+.rooms__pick legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pick{position:relative;flex:1 1 4rem;white-space:nowrap;display:grid;place-content:center;min-height:64px;padding:.4rem .25rem;border:1px solid var(--ln);border-radius:6px;
+  text-align:center;line-height:1.35;cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick b{font-weight:700}
+.pick span{font-size:.8125rem;color:var(--fg2)}
+.pick:has(:checked){border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on),inset 0 -5px 0 var(--on)}
+.pick:has(:checked) b{color:var(--on)}
+.pick:has(:focus-visible){outline:3px solid var(--on);outline-offset:3px}
+.rooms__more{padding:.75rem var(--side) 0;color:var(--fg2)}
+@supports not selector(:has(*)){.rooms__pick,.rooms__try{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .rooms{transition:background-color .45s,color .45s}
+  .stage img{transition:opacity .45s,visibility .45s}
+}
+
+/* ---- 壁 ---- */
+.wall{background:linear-gradient(#13365A 0%,#143659 12%,#153557 25%,#102E4D 38%,#0F2B48 50%,#122D4A 62%,#112843 75%,#0B233B 86%,#0E233A 100%);color:var(--cream)}
+.wall__pic{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
+.wall__text{padding:.5rem var(--side) var(--gap)}
+.wall__text p{margin-top:.75rem}
+.wall__text .note{color:#C6D0D8}
+.wall .play{margin-top:1.5rem;width:100%}
+
+/* ---- 紙 ---- */
+.papers{background:var(--face);padding:var(--gap) var(--side)}
+.papers__head p{margin-top:.75rem;color:var(--sub)}
+.papers img{box-shadow:0 1px 2px rgba(40,44,30,.18),0 18px 36px -12px rgba(40,44,30,.32)}
+.papers figcaption{line-height:1.6}
+.papers figcaption b{display:block;white-space:nowrap}
+.papers figcaption span{color:var(--sub);font-size:.875rem}
+.papers__poster{margin-top:2rem}
+.papers__poster figcaption{margin-top:1.1rem}
+.papers__book{margin-top:2.5rem;display:flex;flex-wrap:wrap-reverse;gap:1rem 1.25rem;align-items:flex-end}
+.papers__book figcaption{flex:1 1 6.5rem}
+.papers__book img{flex:0 1 210px;width:210px}
+
+/* ---- 産地 ---- */
+.origin{background:#030605;color:var(--cream);padding-bottom:var(--gap)}
+.origin__photo{position:relative}
+.origin__label{display:inline-block;margin:1.25rem var(--side) 0;padding:.7rem 1.4rem .75rem 1rem;background:var(--paper);color:var(--ink);
+  outline:1px solid var(--sub);outline-offset:-5px;line-height:1.45}
+.origin__label b{display:block;font:400 min(1.5rem,11vw)/1.35 var(--mincho)}
+.origin__label span{font-size:.875rem;color:var(--sub)}
+.origin__text{padding:2.25rem var(--side) 0}
+.origin__text p{margin-top:.75rem;color:#D6D3CA}
+.origin__text figure{margin-top:1.75rem}
+.origin__text figcaption{margin-top:.6rem;color:#A9ABA6}
+
+/* ---- 標本箱 ---- */
+.box{padding:var(--gap) var(--side)}
+.box__text p{margin-top:.75rem;color:var(--sub)}
+.box__pic{margin-top:1.75rem;max-width:460px}
+
+/* ---- 料金 ---- */
+.price{padding:var(--gap) var(--side)}
+.price__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:2.5rem clamp(2.5rem,7vw,6rem);margin-top:1.75rem}
+.price__cols>div{border-top:3px solid var(--ink);padding-top:1rem}
+.price__cols>div.paid{border-color:var(--gold)}
+.price h3{font-size:1rem;font-weight:700;line-height:1.6}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;font:400 3.25rem/1.15 var(--mincho);margin-top:.35rem}
+.sum small{font:400 1rem/1.4 var(--gothic)}
+.price li{padding:.6rem 0;border-bottom:1px solid var(--line);line-height:1.6}
+.paid li b{display:block}
+.paid li span{display:block;color:var(--sub)}
+.got__lead{margin-top:.9rem}
+.got{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1rem}
+.got img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 0}
+.got figcaption{font-size:.875rem;line-height:1.5;margin-top:.35rem;color:var(--sub)}
+.price ul{margin-top:.9rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1.25rem clamp(2.5rem,7vw,6rem);margin-top:3rem}
+.facts dt{font-weight:700}
+.facts dd{color:var(--sub)}
+
+/* ---- 一石から ---- */
+.last{background:#040606;color:var(--cream)}
+.last__text{padding:var(--gap) var(--side) 1rem}
+.last .play{margin-top:1.5rem;width:100%}
+.last .note{margin-top:.75rem;color:#C9C8C2}
+.foot{background:var(--case);color:var(--mist);padding:1.5rem var(--side) 2.5rem;font-size:.8125rem;line-height:1.6}
+.foot ul{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.foot a{display:inline-flex;align-items:center;min-height:48px}
+.foot p{margin-top:.75rem}
+
+/* ---- 作った人から ---- */
+.maker{background:#F1F1EA;color:#162420;padding:var(--gap) var(--side)}
+.maker p{margin-top:.9rem;max-width:36em}
+.price__lead{margin-top:.6rem;color:#505B56}
+
+/* ---- 広い画面 ---- */
+@media (min-width:900px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);column-gap:56px;align-items:end;padding:8px var(--side) 72px}
+  .hero__case{width:min(100%,calc((100vh - 170px)*1.02));min-width:420px;justify-self:center}
+  .hero__text{padding:0 0 8px}
+  .hero h1{font-size:clamp(1.8rem,3vw,2.75rem)}
+  .plate{padding:0}
+  .hero .play,.wall .play,.last .play{width:auto}
+
+  .rooms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(480px,42vw));column-gap:clamp(40px,6.4vw,88px);padding-left:var(--side);padding-right:var(--side);
+    grid-template-areas:"head stage" "pick stage" "more stage";grid-template-rows:1fr auto 1fr}
+  .rooms__head{grid-area:head;padding:0;align-self:end}
+  .stage{grid-area:stage;margin:0}
+  .rooms__pick{grid-area:pick;padding:2rem 0 0}
+  .rooms__more{grid-area:more;padding:.9rem 0 0}
+
+  .wall{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:72px;padding:0 var(--side)}
+  .wall__pic{-webkit-mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(#000 84%,transparent),linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent);mask-composite:intersect}
+  .wall__text{padding:0;align-self:center}
+
+  .papers{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1.38fr) minmax(0,1fr);column-gap:clamp(28px,4vw,56px);align-items:end}
+  .papers__head{align-self:start}
+  .papers__poster,.papers__book{margin:0}
+  .papers__book{display:block}
+  .papers__book img{width:100%}
+  .papers__book figcaption{margin-bottom:1.1rem}
+
+  .origin{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:72px;align-items:center;padding:0 var(--side) 0 0}
+  .origin__label{position:absolute;right:0;bottom:0;margin:0}
+  .origin__text{padding:var(--gap) 0}
+
+  .box{display:grid;grid-template-columns:minmax(0,min(460px,44vw)) minmax(0,1fr);column-gap:clamp(40px,6.4vw,88px);align-items:center}
+  .box__pic{order:-1;margin:0}
+
+  .last{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}
+  .last__text{padding-right:40px}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 2rem}
+  .foot p{margin:0}
+}
 </style>
 </head>
 <body>
+<header class="hall top">
+  <img src="img/mark.svg" alt="" width="26" height="26">
+  <b>MineralBox</b><span>ミネラルボックス</span>
+</header>
 
-<h1>MineralBox</h1>
-<p class="lead">あなたの鉱物を、一点ずつ額に入れて飾る展示室。<br>MineralBox（ミネラルボックス）は、鉱物コレクションの記録と鑑賞のためのアプリです。</p>
+<main>
+  <section class="hall hero">
+    <figure class="hero__case">
+      <img src="img/case.webp" width="1200" height="1180" fetchpriority="high"
+        alt="アプリの展示画面。金の縁のガラスケースの中に、紫のアメジストの写真が飾られ、上から明かりが当たっている">
+      <figcaption class="plate note"><span class="stone">アメジスト　ウルグアイ</span><span>有料のテーマ「青金」の例</span></figcaption>
+    </figure>
+    <div class="hero__text">
+      <h1><span>しまったままの鉱物、</span><span>ありませんか？</span></h1>
+      <p class="hero__lead">写真に撮っておけば、スマホの中の額やガラスケースに飾って、いつでも眺められます。鉱物コレクションの Android アプリです。</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で開く</a>
+      <p class="hero__free note">標本50点まで無料　有料版は買い切り1,500円（税込）</p>
+    </div>
+  </section>
 
-<p class="get">
-  <a href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で見る</a>
-  <small>Android 用。50点まで無料で登録できます。</small>
-</p>
+  <section class="rooms" aria-labelledby="h-rooms">
+    <div class="rooms__head">
+      <h2 id="h-rooms">飾り方で、鉱物の見え方が変わります</h2>
+      <p>同じ標本でも、白い額と金のケースではずいぶん雰囲気が違います。<span class="rooms__try">どれが似合うか、下のボタンで見比べてみてください。</span></p>
+    </div>
+    <div class="stage">
+      <img class="v-light" src="img/one-light.webp" width="820" height="1165" loading="lazy" alt="ライトの一点鑑賞。白い箱形の額に入った緑のダイオプテーズと、白い銘板">
+      <img class="v-dark" src="img/one-dark.webp" width="820" height="1165" loading="lazy" alt="ダークの一点鑑賞。黒い箱形の額に入った同じダイオプテーズと、黒い銘板">
+      <img class="v-porcelain" src="img/one-porcelain.webp" width="820" height="1165" loading="lazy" alt="白磁の一点鑑賞。日の差す部屋の、白い磁器の台に載った同じダイオプテーズ。台の正面に名前と産地が入っている">
+      <img class="v-lapis" src="img/one-lapis.webp" width="820" height="1165" loading="lazy" alt="青金の一点鑑賞。金の縁のガラスケースに入った同じダイオプテーズと、紺の銘板">
+    </div>
+    <fieldset class="rooms__pick">
+      <legend>飾り方を選ぶ</legend>
+      <div>
+        <label class="pick"><input type="radio" name="room" value="light" checked><b>ライト</b><span>無料</span></label>
+        <label class="pick"><input type="radio" name="room" value="dark"><b>ダーク</b><span>無料</span></label>
+        <label class="pick"><input type="radio" name="room" value="porcelain"><b>白磁</b><span>有料</span></label>
+        <label class="pick"><input type="radio" name="room" value="lapis"><b>青金</b><span>有料</span></label>
+      </div>
+    </fieldset>
+    <p class="rooms__more note">有料のテーマには、木製もあります。</p>
+  </section>
 
-<ul>
-  <li><a href="privacy-policy.html">プライバシーポリシー</a></li>
-  <li><a href="terms.html">利用規約</a></li>
-  <li><a href="tokusho.html">特定商取引法に基づく表示</a></li>
-</ul>
+  <section class="wall" aria-labelledby="h-wall">
+    <img class="wall__pic" src="img/wall.webp" width="960" height="1869" loading="lazy"
+      alt="紺の壁に、金の額に入った鉱物の写真が大小まぜて掛かっているアルバムの画面。ダイオプテーズ、アメジスト、ビスマス、カルセドニー、フローライトが並ぶ">
+    <div class="wall__text">
+      <h2 id="h-wall">お気に入りだけ、ずらっと並べてみませんか？</h2>
+      <p>フローライトばかり集めたアルバムも、今年買った鉱物のアルバムも作れます。棚の広さを気にせず、何度でも並べ替えられます。</p>
+      <p class="note">画面は、有料の飾り方「額装」とテーマ「青金」の例です</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で開く</a>
+    </div>
+  </section>
 
-<footer>
-  記録は端末の中に保存されます。外へ渡るのは、利用者が書き出し・共有を選んだときだけです。<br>
-  運営: hakoshige
+  <section class="papers" aria-labelledby="h-papers">
+    <div class="papers__head">
+      <h2 id="h-papers">鉱物仲間に見せたいときは</h2>
+      <p>好きな標本を選んで、1枚のポスターにまとめられます。写真つきの目録も作れるので、印刷して見せることもできます。</p>
+    </div>
+    <figure class="papers__poster">
+      <img src="img/poster.webp" width="780" height="1093" loading="lazy" alt="「結晶のかたち」と題したポスター。アメジストの写真が大きく、下に3つの鉱物が小さく並ぶ">
+      <figcaption><b>ポスター</b><span>画像で保存・共有できます</span></figcaption>
+    </figure>
+    <figure class="papers__book">
+      <figcaption><b>写真つきの目録</b><span>PDF で保存・共有できます</span></figcaption>
+      <img src="img/catalog.webp" width="760" height="946" loading="lazy" alt="目録の紙面の一部。アメジスト、ダイオプテーズ、カルセドニーの写真の横に、名前と鉱物種、産地、結晶系が載っている">
+    </figure>
+  </section>
+
+  <section class="origin" aria-labelledby="h-origin">
+    <figure class="origin__photo">
+      <img src="img/aquamarine.webp" width="860" height="770" loading="lazy" alt="白い母岩から顔を出した、淡い水色のアクアマリンの結晶">
+      <figcaption class="origin__label"><b>アクアマリン</b><span>産地　パキスタン</span></figcaption>
+    </figure>
+    <div class="origin__text">
+      <h2 id="h-origin">この標本、産地どこだっけ？</h2>
+      <p>産地を写真と一緒に残しておけば、ラベルをなくしても確かめられます。買った日やお店、値段、しまった場所も書いておけます。</p>
+      <figure>
+        <img src="img/record.webp" width="900" height="362" loading="lazy" alt="アクアマリンの記録の画面。産地 パキスタン、入手日 2026年3月8日、購入先 ミネラルショー、購入価格 18,000円">
+        <figcaption class="note">記録の画面の例です（値段や購入先は架空）。産地などは自分で入力します</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="h-box">
+    <div class="box__text">
+      <h2 id="h-box">次はどの鉱物を探そう？</h2>
+      <p>持っている鉱物が、標本箱に絵で並びます。まだ持っていない種類も見られるので、ミネラルショーに行く前に、ちょっと眺めてみてください。</p>
+      <p class="note">アプリに最初から入っている種類が対象です</p>
+    </div>
+    <img class="box__pic" src="img/cabinet.webp" width="800" height="1012" loading="lazy" alt="標本箱の画面。仕切りの中にアズライト、カイヤナイト、ガーネット、自然硫黄など9種類の鉱物の絵が並ぶ">
+  </section>
+
+  <section class="maker" aria-labelledby="h-maker">
+    <h2 id="h-maker">開発者から</h2>
+    <p>集めた鉱物を記録するだけでは物足りなくて、眺めているだけでもわくわくするアプリが欲しいと思って作りました。</p>
+    <p>鉱物を撮るときに台座にこだわるように、スマホの中でも、一つひとつに似合う飾り方を探してもらえたらうれしいです。</p>
+  </section>
+
+  <section class="price" aria-labelledby="h-price">
+    <h2 id="h-price">50点まで無料で使えます</h2>
+    <p class="price__lead">気に入ったら、1,500円（税込）の買い切りで飾り方が増え、登録数の上限もなくなります。毎月の支払いはありません。</p>
+    <div class="price__cols">
+      <div>
+        <h3>無料</h3>
+        <p class="sum">0<small>円</small></p>
+        <ul>
+          <li>標本50点</li>
+          <li>自分で作るアルバム3つ</li>
+          <li>ライトとダークのテーマ</li>
+          <li>ポスターと、写真つきの目録</li>
+          <li>バックアップと復元</li>
+        </ul>
+      </div>
+      <div class="paid">
+        <h3>買い切り</h3>
+        <p class="sum">1,500<small>円（税込）</small></p>
+        <p class="got__lead">無料でできることに、次が加わります</p>
+        <div class="got">
+          <figure><img src="img/one-lapis.webp" width="820" height="1165" loading="lazy" alt=""><figcaption>青金</figcaption></figure>
+          <figure><img src="img/one-porcelain.webp" width="820" height="1165" loading="lazy" alt=""><figcaption>白磁</figcaption></figure>
+          <figure><img src="img/wall.webp" width="960" height="1869" loading="lazy" alt=""><figcaption>額装のアルバム</figcaption></figure>
+        </div>
+        <ul>
+          <li><b>青金・木製・白磁のテーマ</b><span>標本を飾る額や台だけでなく、アプリ全体の色も変わります</span></li>
+          <li><b>額装のアルバム</b><span>写真を1枚ずつ額に入れて、壁に掛けたように並べられます</span></li>
+          <li><b>標本もアルバムも上限なし</b><span>集めた分だけ登録できて、アルバムもいくつでも作れます</span></li>
+          <li><b>詳しい統計</b><span>これまでの購入額の推移と、「かたく、やや重い鉱物が中心」のような自分の集め方が分かります</span></li>
+        </ul>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>使える端末</dt><dd>Android の端末で使えます。</dd></div>
+      <div><dt>記録と写真の置き場所</dt><dd>お使いの端末の中に保存されます。</dd></div>
+      <div><dt>機種を替える時</dt><dd>バックアップを作り、新しい端末で復元します。無料で使えます。</dd></div>
+    </dl>
+  </section>
+
+  <section class="last" aria-labelledby="h-last">
+    <div class="last__text">
+      <h2 id="h-last">まずは、いちばん好きな鉱物からどうぞ</h2>
+      <a class="play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で開く</a>
+      <p class="note">Android のアプリです。標本50点まで無料</p>
+    </div>
+    <img src="img/chalcedony.webp" width="1080" height="1278" loading="lazy" alt="黒い背景に浮かぶ、細かな結晶に覆われた白いカルセドニー">
+  </section>
+</main>
+
+<footer class="foot">
+  <ul>
+    <li><a href="privacy-policy.html">プライバシーポリシー</a></li>
+    <li><a href="terms.html">利用規約</a></li>
+    <li><a href="tokusho.html">特定商取引法に基づく表示</a></li>
+    <li><a href="mailto:hakoshige.app@gmail.com">hakoshige.app@gmail.com</a></li>
+  </ul>
+  <p>MineralBox（ミネラルボックス）</p>
 </footer>
-
 </body>
 </html>
