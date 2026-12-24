@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MineralBox（ミネラルボックス）｜集めた鉱物を飾って眺める Android アプリ</title>
-<meta name="description" content="鉱物標本や天然石の写真を、額やガラスケースに入れて飾れる Android アプリです。産地や買ったお店も一緒に残せます。標本50点まで無料で使えます。">
+<title>鉱物コレクションを記録して飾るアプリ｜MineralBox（ミネラルボックス）</title>
+<meta name="description" content="鉱石や天然石の写真と一緒に、産地や買ったお店を記録できます。MineralBox（ミネラルボックス）は、集めた鉱物を額やガラスケースに飾って眺められる Android アプリです。標本50点まで無料です。">
 <link rel="canonical" href="https://hakoshige.github.io/mineralbox-site/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MineralBox">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="MineralBox（ミネラルボックス）｜集めた鉱物を飾って眺める Android アプリ">
-<meta property="og:description" content="鉱物標本や天然石の写真を、額やガラスケースに入れて飾れる Android アプリです。産地や買ったお店も一緒に残せます。標本50点まで無料で使えます。">
+<meta property="og:title" content="鉱物コレクションを記録して飾るアプリ｜MineralBox（ミネラルボックス）">
+<meta property="og:description" content="鉱石や天然石の写真と一緒に、産地や買ったお店を記録できます。MineralBox（ミネラルボックス）は、集めた鉱物を額やガラスケースに飾って眺められる Android アプリです。標本50点まで無料です。">
 <meta property="og:url" content="https://hakoshige.github.io/mineralbox-site/">
 <meta property="og:image" content="https://hakoshige.github.io/mineralbox-site/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -240,7 +240,7 @@ a{color:inherit}
     </figure>
     <div class="hero__text">
       <h1><span>しまったままの鉱物、</span><span>ありませんか？</span></h1>
-      <p class="hero__lead">写真に撮っておけば、スマホの中の額やガラスケースに飾って、いつでも眺められます。鉱物コレクションの Android アプリです。</p>
+      <p class="hero__lead">集めた鉱石や天然石の写真と産地を記録する Android アプリです。スマホの中の額やガラスケースに飾って眺められます。</p>
       <a class="play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で開く</a>
       <p class="hero__free note">標本50点まで無料　有料版は買い切り1,500円（税込）</p>
     </div>
@@ -254,7 +254,7 @@ a{color:inherit}
     <div class="stage">
       <img class="v-light" src="img/one-light.webp" width="820" height="1165" loading="lazy" alt="ライトの一点鑑賞。白い箱形の額に入った緑のダイオプテーズと、白い銘板">
       <img class="v-dark" src="img/one-dark.webp" width="820" height="1165" loading="lazy" alt="ダークの一点鑑賞。黒い箱形の額に入った同じダイオプテーズと、黒い銘板">
-      <img class="v-porcelain" src="img/one-porcelain.webp" width="820" height="1165" loading="lazy" alt="白磁の一点鑑賞。日の差す部屋の、白い磁器の台に載った同じダイオプテーズ。台の正面に名前と産地が入っている">
+      <img class="v-porcelain" src="img/one-porcelain.webp" width="820" height="1165" loading="lazy" alt="白磁の一点鑑賞。日の差す部屋の、白い磁器の台に載った同じダイオプテーズ。台の前に、名前と産地の白い名札が立っている">
       <img class="v-lapis" src="img/one-lapis.webp" width="820" height="1165" loading="lazy" alt="青金の一点鑑賞。金の縁のガラスケースに入った同じダイオプテーズと、紺の銘板">
     </div>
     <fieldset class="rooms__pick">
@@ -303,6 +303,7 @@ a{color:inherit}
     <div class="origin__text">
       <h2 id="h-origin">この標本、産地どこだっけ？</h2>
       <p>産地を写真と一緒に残しておけば、ラベルをなくしても確かめられます。買った日やお店、値段、しまった場所も書いておけます。</p>
+      <p>すでに表計算アプリで一覧を作っている方は、まとめて取り込めます。</p>
       <figure>
         <img src="img/record.webp" width="900" height="362" loading="lazy" alt="アクアマリンの記録の画面。産地 パキスタン、入手日 2026年3月8日、購入先 ミネラルショー、購入価格 18,000円">
         <figcaption class="note">記録の画面の例です（値段や購入先は架空）。産地などは自分で入力します</figcaption>
@@ -327,16 +328,17 @@ a{color:inherit}
 
   <section class="price" aria-labelledby="h-price">
     <h2 id="h-price">50点まで無料で使えます</h2>
-    <p class="price__lead">気に入ったら、1,500円（税込）の買い切りで飾り方が増え、登録数の上限もなくなります。毎月の支払いはありません。</p>
+    <p class="price__lead">気に入ったら、1,500円（税込）の買い切りで飾り方が増え、標本の数の上限もなくなります。毎月の支払いはありません。</p>
     <div class="price__cols">
       <div>
         <h3>無料</h3>
         <p class="sum">0<small>円</small></p>
         <ul>
           <li>標本50点</li>
-          <li>自分で作るアルバム3つ</li>
+          <li>自分で作るアルバム（数の上限なし）</li>
           <li>ライトとダークのテーマ</li>
           <li>ポスターと、写真つきの目録</li>
+          <li>一覧表からの取り込み</li>
           <li>バックアップと復元</li>
         </ul>
       </div>
@@ -352,7 +354,7 @@ a{color:inherit}
         <ul>
           <li><b>青金・木製・白磁のテーマ</b><span>標本を飾る額や台だけでなく、アプリ全体の色も変わります</span></li>
           <li><b>額装のアルバム</b><span>写真を1枚ずつ額に入れて、壁に掛けたように並べられます</span></li>
-          <li><b>標本もアルバムも上限なし</b><span>集めた分だけ登録できて、アルバムもいくつでも作れます</span></li>
+          <li><b>標本の数に上限なし</b><span>51点目からも、集めた分だけ登録できます</span></li>
           <li><b>詳しい統計</b><span>これまでの購入額の推移と、「かたく、やや重い鉱物が中心」のような自分の集め方が分かります</span></li>
         </ul>
       </div>
