@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エクセルの鉱物一覧をスマホへ移す方法｜MineralBox</title>
+<meta name="description" content="エクセルで作った鉱物標本の一覧を、Android アプリ MineralBox に取り込む手順です。CSV での保存、スマホへの送り方、列の確かめ方を、12点の見本の表と画面で説明します。">
+<link rel="canonical" href="https://hakoshige.github.io/mineralbox-site/excel/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MineralBox">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="エクセルの鉱物一覧をスマホへ移す方法">
+<meta property="og:description" content="エクセルで作った鉱物標本の一覧を、スマホのアプリへまとめて取り込む手順です。見本の表と画面つき。">
+<meta property="og:url" content="https://hakoshige.github.io/mineralbox-site/excel/">
+<meta name="theme-color" content="#00050B">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<style>
+:root{--night:#00050b;--navy:#0a2136;--cream:#faf3e5;--gold:#edc780;--paper:#fcfcf9;
+  --ink:#162420;--sub:#505b56;--line:#cdd3cb;--face:#f1f1ea;--green:#006158;--side:clamp(18px,5vw,48px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.9 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  overflow-wrap:anywhere;line-break:strict}
+h1,h2,h3,p,figure,ol,dl,dd{margin:0;padding:0}
+h1,h2,h3{line-height:1.46;text-wrap:balance;word-break:auto-phrase}
+h1{font-size:clamp(1.75rem,4vw,2.75rem)}
+h2{font-size:clamp(1.3rem,3.2vw,1.7rem)}
+p{margin-top:1em}
+a{color:inherit;text-underline-offset:.3em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+img{display:block;max-width:100%;height:auto}
+header,.intro{background:var(--night);color:var(--cream)}
+.col{max-width:calc(42rem + 2 * var(--side));margin:auto;padding-inline:var(--side)}
+.brand{display:inline-flex;align-items:center;gap:.65rem;min-height:56px;font-weight:700;font-size:1.0625rem;text-decoration:none}
+.intro .col{padding-block:1.4rem 2.6rem}
+.first{margin-top:1.5rem;padding:1rem 1.1rem;border:1px solid var(--gold);border-radius:6px;line-height:1.75}
+.first b{display:block;color:var(--gold)}
+section{padding-block:clamp(2.2rem,5vw,3.2rem)}
+section+section{border-top:1px solid var(--line)}
+.no{display:block;color:var(--green);font-size:.9375rem;font-weight:700}
+.scroll{margin-top:1.1rem;overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;line-height:1.5;text-align:left;font-size:.875rem;white-space:nowrap}
+th,td{border:1px solid var(--line);padding:.45rem .65rem}
+thead th{background:var(--face)}
+.note{color:var(--sub);font-size:.875rem;line-height:1.7;margin-top:.6rem}
+.shot{margin-top:1.4rem}
+.shot img{width:min(100%,20rem);border:1px solid var(--line);border-radius:10px}
+.shot figcaption{color:var(--sub);font-size:.875rem;line-height:1.7;margin-top:.6rem}
+.intro .shot figcaption{color:#c6d0d8}
+dt{font-weight:700;margin-top:1.4rem;line-height:1.6}
+dd{margin-top:.25rem}
+footer{background:var(--navy);color:var(--cream);padding-block:clamp(2.5rem,6vw,4rem)}
+.play{margin-top:1.4rem;display:inline-flex;justify-content:center;align-items:center;min-height:56px;padding:.7rem 1.75rem;border-radius:6px;
+  color:var(--navy);background:var(--gold);font-weight:700;text-decoration:none}
+.play:focus-visible{outline-color:var(--cream)}
+footer .note{color:#c6d0d8}
+@media(min-width:48rem){
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+}
+</style>
+</head>
+<body>
+<header><div class="col"><a class="brand" href="../index.html"><img src="../img/mark.svg" width="26" height="26" alt="">MineralBox</a></div></header>
+<main>
+<div class="intro"><div class="col">
+  <h1>エクセルの鉱物一覧をスマホへ移す</h1>
+  <p>ミネラルショーで気になる標本を見つけて、「これ、もう持ってたっけ？」。確かめたくても、一覧は家のパソコンの中です。</p>
+  <p>Android アプリの MineralBox（ミネラルボックス）なら、エクセルで作った一覧をまとめて取り込めます。1点ずつ打ち直す必要はありません。標本50点まで無料です。</p>
+  <p class="first"><b>エクセルのファイル（.xlsx）は、そのままでは取り込めません。</b>先にパソコンで、CSV という形式に保存し直します。</p>
+  <figure class="shot"><img src="img/6.webp" width="822" height="836" alt="取り込んだ後の標本の一覧。孔雀石、煙水晶、藍銅鉱などに、番号と産地、買った日が付いている"><figcaption>下の見本の表を取り込むと、こうなります</figcaption></figure>
+</div></div>
+<article class="col">
+  <section>
+    <span class="no">手順1</span>
+    <h2>一覧の形を確かめる</h2>
+    <p>1行目に見出しがあり、その下に標本が1行に1点ずつ並んでいれば大丈夫です。このページでは、次の12点の表を使います。</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="見本の表">
+<table><thead><tr><th scope="col">番号</th><th scope="col">名前</th><th scope="col">種類</th><th scope="col">産地</th><th scope="col">購入日</th><th scope="col">購入先</th><th scope="col">値段</th><th scope="col">大きさ(cm)</th><th scope="col">保管場所</th><th scope="col">備考</th></tr></thead><tbody>
+<tr><td>A-01</td><td>紫水晶の群晶</td><td>アメジスト</td><td>ウルグアイ</td><td>2024/3/4</td><td>池袋のショー</td><td>4,500</td><td>3.5×2×1.5</td><td>棚の上段</td><td>光に当てすぎない</td></tr>
+<tr><td>A-02</td><td>緑の蛍石</td><td>蛍石</td><td>中国 湖南省</td><td>2024/6/10</td><td>通販</td><td>6,000</td><td>4×3×2</td><td>棚の上段</td><td></td></tr>
+<tr><td>A-03</td><td>方解石</td><td>方解石</td><td>メキシコ</td><td>2024/6/10</td><td>通販</td><td>1,200</td><td>5×4×4</td><td>引き出し1</td><td></td></tr>
+<tr><td>A-04</td><td>黄鉄鉱</td><td>黄鉄鉱</td><td>スペイン</td><td>2024/12/14</td><td>新宿のショー</td><td>3,800</td><td>2×2×2</td><td>棚の上段</td><td>立方体の結晶</td></tr>
+<tr><td>A-05</td><td>菱マンガン鉱</td><td>菱マンガン鉱</td><td>ペルー</td><td>2025/1/18</td><td>新宿のショー</td><td>5,200</td><td>3×2.5×1</td><td>棚の上段</td><td></td></tr>
+<tr><td>A-06</td><td>褐鉛鉱</td><td>褐鉛鉱</td><td>モロッコ</td><td>2025/3/2</td><td>池袋のショー</td><td>2,500</td><td>2.5×2×1.5</td><td>引き出し1</td><td></td></tr>
+<tr><td>A-07</td><td>翠銅鉱</td><td>翠銅鉱</td><td>ナミビア</td><td>2025/3/2</td><td>池袋のショー</td><td>9,800</td><td>2×1.5×1</td><td>棚の上段</td><td>もろいので注意</td></tr>
+<tr><td>A-08</td><td>藍銅鉱</td><td>藍銅鉱</td><td>モロッコ</td><td>2025/6/7</td><td>池袋のショー</td><td>3,000</td><td>2×2×1.5</td><td>引き出し1</td><td></td></tr>
+<tr><td>A-09</td><td>重晶石</td><td>重晶石</td><td>中国</td><td>2025/6/7</td><td>池袋のショー</td><td>2,800</td><td>4×2×2</td><td>引き出し1</td><td></td></tr>
+<tr><td>A-10</td><td>水晶</td><td>石英</td><td>山梨県</td><td>春ごろ</td><td>自分で採集</td><td></td><td>3×1×1</td><td>引き出し2</td><td></td></tr>
+<tr><td>A-11</td><td>煙水晶</td><td>石英</td><td>ブラジル</td><td>2025/12/13</td><td>新宿のショー</td><td>1,800</td><td>6×2×2</td><td>引き出し2</td><td></td></tr>
+<tr><td>A-12</td><td>孔雀石</td><td>孔雀石</td><td>コンゴ</td><td>2025/12/13</td><td>新宿のショー</td><td>2,200</td><td>3×3×2</td><td>引き出し2</td><td></td></tr>
+</tbody></table>
+    </div>
+    <p class="note">横に動かせます。購入先や値段は架空です。</p>
+    <p>見出しの言葉は、この表と違っていても構いません。どの欄に入れるかは、手順4で選べます。</p>
+  </section>
+  <section>
+    <span class="no">手順2</span>
+    <h2>エクセルで CSV に保存し直す</h2>
+    <p>パソコンのエクセルで一覧を開き、「ファイル」の「名前を付けて保存」へ進みます。「ファイルの種類」で「CSV UTF-8（コンマ区切り）」を選んで保存してください。見当たらなければ「CSV（コンマ区切り）」でも取り込めますが、一部の文字が「?」に変わることがあるので、取り込む前に見直してください。</p>
+    <p>保存されるのは、開いているシートだけです。棚ごとにシートを分けている方は、1枚ずつ保存します。元のエクセルのファイルも、消さずに取っておいてください。</p>
+  </section>
+  <section>
+    <span class="no">手順3</span>
+    <h2>CSV をスマホに送る</h2>
+    <p>自分あてのメールに付けるか、Google ドライブに入れます。届いたら、スマホにダウンロードしておくと次の手順で見つけやすくなります。</p>
+  </section>
+  <section>
+    <span class="no">手順4</span>
+    <h2>アプリで CSV を選び、列を確かめる</h2>
+    <p>まだの方は、先に <a href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で MineralBox を入れて</a>おきます。入れたばかりなら、最初の画面に「一覧表から標本を取り込む」があります。もう標本を登録している方は、「その他」の「データの保管」から開けます。</p>
+    <p>「CSVファイルを選ぶ」を押して、送ったファイルを選びます。すると、左に表の見出し、右にアプリの欄が並びます。</p>
+    <p>アプリが読み取れない見出しの列は「取り込まない」になります。残したい列は、押して「メモ」を選んでください。</p>
+    <div class="shots">
+      <figure class="shot"><img src="img/2.webp" width="822" height="1100" loading="lazy" alt="「一覧表から取り込む」の画面。表を貼り付けるボタンと「CSVファイルを選ぶ」が並ぶ"><figcaption>「ファイルから」の下にある「CSVファイルを選ぶ」を押します</figcaption></figure>
+      <figure class="shot"><img src="img/3.webp" width="822" height="1768" loading="lazy" alt="「列の対応」の画面。見本の表の見出しと、アプリの欄が1列ずつ並ぶ"><figcaption>見本の表では、10列とも自動で合いました。よければ「次へ」を押します</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <span class="no">手順5</span>
+    <h2>中身を見て、取り込む</h2>
+    <p>取り込まない標本は、右のチェックを外します。よければ、一番下の「12点を取り込む」を押します。</p>
+    <div class="shots">
+      <figure class="shot"><img src="img/4.webp" width="822" height="1768" loading="lazy" alt="「取り込む内容」の画面。見本の12点が選ばれている"><figcaption>「春ごろ」のように日付として読めない言葉は、消えずにメモへ入ります</figcaption></figure>
+      <figure class="shot"><img src="img/5.webp" width="822" height="1768" loading="lazy" alt="「取り込みました」の画面。12点を標本に追加したと出ている"><figcaption>取り込んだ後に出る画面です。まちがえた時は、ここで「元に戻す」を押します。閉じた後は、まとめて戻せません</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>うまくいかない時は</h2>
+    <dl>
+      <dt>「文字を読み取れません」と出た</dt>
+      <dd>エクセルのファイルを、そのまま選んでいませんか？手順2のとおり、CSV に保存し直してください。</dd>
+      <dt>表に貼った写真はどうなる？</dt>
+      <dd>写真は取り込めません。取り込んだ後に、標本を開いて1点ずつ追加します。</dd>
+      <dt>50点より多い</dt>
+      <dd>無料で登録できるのは50点までです。どの標本を入れるかは、取り込む前に選べます。買い切りの有料版（1,500円・税込）なら、点数の上限はありません。</dd>
+      <dt>後でエクセルの一覧を直した</dt>
+      <dd>もう一度取り込んでも、登録済みの標本は書き換わりません。直したい標本を、アプリで開いて書き直します。</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>見るだけなら、アプリがなくても</h2>
+    <p>出先で一覧を見られれば十分なら、エクセルのファイルを Google ドライブに入れて、スマホで開く方法もあります。写真も一緒に残したい、集めた鉱物を飾って眺めたいと思ったら、MineralBox を試してみてください。</p>
+  </section>
+</article>
+</main>
+<footer><div class="col">
+  <h2>一覧のあの標本を、写真つきで</h2>
+  <p>取り込んだら、まずは好きな標本の写真から足してみてください。</p>
+  <a class="play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で開く</a>
+  <p class="note">Android のアプリです。標本50点まで無料　<a href="../index.html">MineralBox の紹介を見る</a></p>
+</div></footer>
+</body>
+</html>
