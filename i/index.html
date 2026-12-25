@@ -54,34 +54,38 @@
   @media (prefers-color-scheme: dark) {
     #open-app { background: #8fd8cd; border-color: #8fd8cd; color: #10302c; }
   }
+  html[lang="en"] body { font-family: system-ui, sans-serif; }
+  html[lang="en"] h1 { letter-spacing: normal; }
 </style>
 </head>
 <body>
 
-<h1>標本を受け取る</h1>
+<button id="lang" type="button" lang="en" hidden>English</button>
+
+<h1 data-en="Receive specimens">標本を受け取る</h1>
 <p class="lead" id="lead" role="status">読み込んでいます…</p>
 
 <div id="contents"></div>
 
-<section id="actions" aria-label="受取方法">
-  <button id="open-app" type="button" hidden>MineralBoxで<wbr>開く</button>
+<section id="actions" aria-label="受取方法" data-en-label="Ways to receive">
+  <button id="open-app" type="button" hidden data-en="Open in MineralBox">MineralBoxで<wbr>開く</button>
   <p id="open-help" role="status" hidden></p>
-  <span class="warning" id="copy-warning">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</span>
-  <button id="copy" type="button" disabled aria-describedby="copy-warning">リンクをコピー</button>
+  <span class="warning" id="copy-warning" data-en="The link may include prices or notes that are not shown here. Be careful where you forward it.">リンクには、ここに表示されない価格やメモが含まれることがあります。転送先にご注意ください。</span>
+  <button id="copy" type="button" disabled aria-describedby="copy-warning" data-en="Copy link">リンクをコピー</button>
   <span id="copied" role="status" hidden>コピーしました</span>
 </section>
 
 <div class="note">
-  <p><strong id="note-title">アプリで標本を受け取るには</strong><strong id="manual" hidden>アプリが開かない場合</strong></p>
-  <p>標本の情報が入ったリンクを開いたら、「リンクをコピー」を押してください。MineralBox の「その他」→「リンクから受け取る」を開き、リンクを貼り付けて「取り込む」を押します。</p>
-  <p>「その他」に見当たらないときは、標本一覧の右上の「＋」→「リンクから受け取る」を開いてください。</p>
-  <p>アプリをまだお持ちでない場合は、インストール後にこのページに戻ってください。</p>
-  <p><a href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で MineralBox を入手する</a></p>
+  <p><strong id="note-title" data-en="To receive specimens in the app">アプリで標本を受け取るには</strong><strong id="manual" hidden data-en="If the app does not open">アプリが開かない場合</strong></p>
+  <p data-en="After opening a link that contains specimen details, tap “Copy link”. In MineralBox, open “More” → “Receive from a link”, paste the link, and tap “Import”. If your app is in Japanese, choose その他 → リンクから受け取る → 取り込む.">標本の情報が入ったリンクを開いたら、「リンクをコピー」を押してください。MineralBox の「その他」→「リンクから受け取る」を開き、リンクを貼り付けて「取り込む」を押します。</p>
+  <p data-en="If you do not see it under “More”, tap “+” at the top right of the specimen list, then “Receive from a link”.">「その他」に見当たらないときは、標本一覧の右上の「＋」→「リンクから受け取る」を開いてください。</p>
+  <p data-en="If you do not have the app yet, install it and then come back to this page.">アプリをまだお持ちでない場合は、インストール後にこのページに戻ってください。</p>
+  <p><a data-en="Get MineralBox on Google Play" href="https://play.google.com/store/apps/details?id=com.hakoshige.mineralbox">Google Play で MineralBox を入手する</a></p>
 </div>
 
 <footer>
-  リンクの「#」より後ろの標本情報は、このブラウザで読み取ります。通常のページの読み込み時には、この部分はサーバーに送られません。配信元の GitHub Pages は、安全管理のため接続元の IP アドレスを記録します。<br>
-  <a href="../index.html">MineralBox について</a> ・ <a href="../privacy-policy.html">プライバシーポリシー</a>
+  <span data-en="Your browser reads the specimen details after the “#” in the link. That part is not sent to the server in a normal page request. GitHub Pages, which hosts this page, logs your IP address for security.">リンクの「#」より後ろの標本情報は、このブラウザで読み取ります。通常のページの読み込み時には、この部分はサーバーに送られません。配信元の GitHub Pages は、安全管理のため接続元の IP アドレスを記録します。</span><br>
+  <a href="../index.html" data-en="About MineralBox" data-href-en="../en/help.html">MineralBox について</a> ・ <a href="../privacy-policy.html" data-en="Privacy policy" data-href-en="../en/privacy.html">プライバシーポリシー</a>
 </footer>
 
 <script>
@@ -156,10 +160,17 @@ async function decodeFragment(hash) {
   };
 }
 
-const MESSAGES = {
-  notTransferCode: 'このリンクには標本の情報が入っていません。売り手が出したQRコードをもう一度読み取ってください。',
+const MESSAGES_EN = {
+  notTransferCode: 'No specimen data found. Ask the sender for a MineralBox link or QR code.',
+  newerVersion: 'This link uses a newer format that this page cannot show. Try importing it in the latest version of MineralBox.',
+  corrupt: 'This link looks incomplete. Ask the sender for the full link or QR code.',
+  empty: 'There are no specimens in this link.',
+  unsupported: 'This browser cannot show the preview. You can still try importing the link in MineralBox.',
+};
+const MESSAGES_JA = {
+  notTransferCode: 'このリンクには標本の情報が入っていません。送り手が出したリンクまたはQRコードをもう一度開くか、読み取ってください。',
   newerVersion: 'このページでは表示できない新しい形式です。最新版のMineralBoxで取り込みをお試しください。',
-  corrupt: 'リンクが途中で切れているようです。売り手にもう一度QRコードを出してもらってください。',
+  corrupt: 'リンクが途中で切れているようです。送り手にもう一度リンクまたはQRコードを出してもらってください。',
   empty: 'このリンクには標本が1点も入っていません。',
   unsupported: 'このブラウザでは中身を表示できませんでした。アプリで取り込みをお試しください。',
 };
@@ -169,26 +180,28 @@ function render(result) {
   const contents = document.getElementById('contents');
 
   if (result.error) {
-    lead.textContent = MESSAGES[result.error] || MESSAGES.notTransferCode;
+    const messages = IS_JA ? MESSAGES_JA : MESSAGES_EN;
+    lead.textContent = messages[result.error] || messages.notTransferCode;
     return;
   }
 
   const count = result.specimens.length;
+  const quantity = count === 1 ? '1 specimen' : count + ' specimens';
   lead.textContent = result.total > 1
-    ? `${count} 点が入っています（全 ${result.total} 枚のうち ${result.part} 枚目）。`
-    : `${count} 点が入っています。`;
+    ? (IS_JA ? `${count} 点が入っています（全 ${result.total} 枚のうち ${result.part} 枚目）。` : quantity + ' · Part ' + result.part + ' of ' + result.total)
+    : (IS_JA ? `${count} 点が入っています。` : quantity);
 
   if (result.sellerName) {
     const seller = document.createElement('p');
     seller.className = 'seller';
-    seller.textContent = `売り手: ${result.sellerName}`;
+    seller.textContent = IS_JA ? `送り手: ${result.sellerName}` : `Sender: ${result.sellerName}`;
     contents.appendChild(seller);
   }
 
   const list = document.createElement('ol');
   for (const s of result.specimens) {
     const li = document.createElement('li');
-    li.textContent = s.nameJa || s.nameEn || '(名称なし)';
+    li.textContent = IS_JA ? (s.nameJa || s.nameEn || '(名称なし)') : (s.nameEn || s.nameJa || 'Unnamed');
     if (s.locality) {
       const locality = document.createElement('div');
       locality.className = 'locality';
@@ -202,7 +215,7 @@ function render(result) {
   if (result.total > 1) {
     const note = document.createElement('p');
     note.className = 'lead';
-    note.textContent = '複数枚に分かれている場合は、残りのQRコードもアプリで読み取ってください。';
+    note.textContent = IS_JA ? '残りのQRコードの読み取りやリンクの取り込みも、アプリで行ってください。' : 'Scan the remaining QR codes or import the remaining links in the app to complete this set.';
     contents.appendChild(note);
   }
 }
@@ -211,8 +224,8 @@ function render(result) {
 // 読めない文字列の壁が出ると、ページが壊れているように見える。
 // 受け渡しはコピーのボタンだけで足りる。
 let copyTimer;
-const IS_JA = (document.documentElement.lang || '').toLowerCase().startsWith('ja');
-const COPY_TEXT = IS_JA
+let IS_JA = (document.documentElement.lang || '').toLowerCase().startsWith('ja');
+const copyTextFor = (isJa) => isJa
   ? {
       loading: '読み込んでいます…',
       copied: 'コピーしました',
@@ -229,7 +242,9 @@ const COPY_TEXT = IS_JA
       pending: 'The previous link is still being copied. Please wait and do not paste yet.',
       stale: 'Copying of the previous link has finished. Please copy this link again.',
     };
+let COPY_TEXT = copyTextFor(IS_JA);
 const copyButton = document.getElementById('copy');
+const langButton = document.getElementById('lang');
 const copiedStatus = document.getElementById('copied');
 let generation = 0;
 let shownUrl = '';
@@ -244,7 +259,9 @@ const openHelp = document.getElementById('open-help');
 const manual = document.getElementById('manual');
 const noteTitle = document.getElementById('note-title');
 const LAUNCH_KEY = 'mineralbox-launch-at';
-const HELP_TEXT = 'MineralBoxが開かないときは、アプリが入っているか確認してください。入っていなければ、下のGoogle Playから入手し、このページに戻ってもう一度押してください。';
+const HELP_TEXT_JA = 'MineralBoxが開かないときは、アプリが入っているか確認してください。入っていなければ、下のGoogle Playから入手し、このページに戻ってもう一度押してください。';
+const HELP_TEXT_EN = 'If MineralBox does not open, check that the app is installed. If it is not, get it from Google Play below, then return to this page and tap the button again.';
+const helpText = () => (IS_JA ? HELP_TEXT_JA : HELP_TEXT_EN);
 let openUrl = '';
 let openFreeToken = null;
 let lastLaunch = 0;
@@ -294,7 +311,7 @@ function clearHelp() {
 }
 
 function showHelp() {
-  openHelp.textContent = HELP_TEXT;
+  openHelp.textContent = helpText();
   openHelp.hidden = false;
 }
 
@@ -304,14 +321,37 @@ function clearLaunchMark() {
   } catch (e) {}
 }
 
+// 初期言語。navigator.languages（空か無ければ navigator.language）を先頭から見て、
+// 最初に見つかった ja か en で始める。どちらも無い・読めない時は日本語。どこにも保存しない。
+function detectLanguage() {
+  try {
+    let list = navigator.languages;
+    if (!list || !list.length) list = [navigator.language];
+    for (const tag of list) {
+      const primary = String(tag).split('-')[0].toLowerCase();
+      if (primary === 'ja' || primary === 'en') return primary;
+    }
+  } catch (e) {}
+  return 'ja';
+}
+let startLanguage = detectLanguage();
+
 // 起動直後に読み直されたか。最初の読み込みで1回だけ読み、読めたら必ず消す。
+// 印は「時刻:ja」か「時刻:en」。10秒以内の印の言語は初期言語より優先する。
+// 言語の無い印・知らない言語の印は、時刻が有効なら案内は出し、言語は初期言語のまま。
+// 言語は最初の描画の前に戻す（末尾）。
 let returnedFromLaunch = false;
 try {
   const mark = sessionStorage.getItem(LAUNCH_KEY);
   if (mark !== null) {
     sessionStorage.removeItem(LAUNCH_KEY);
-    const age = Date.now() - Number(mark);
+    const colon = mark.indexOf(':');
+    const age = Date.now() - Number(colon < 0 ? mark : mark.slice(0, colon));
     returnedFromLaunch = age >= 0 && age <= 10000;
+    if (returnedFromLaunch && colon >= 0) {
+      const lang = mark.slice(colon + 1);
+      if (lang === 'ja' || lang === 'en') startLanguage = lang;
+    }
   }
 } catch (e) {}
 
@@ -328,7 +368,7 @@ openButton.addEventListener('click', (event) => {
   if (!target) return;
   lastLaunch = now;
   try {
-    sessionStorage.setItem(LAUNCH_KEY, String(now));
+    sessionStorage.setItem(LAUNCH_KEY, now + (IS_JA ? ':ja' : ':en'));
   } catch (e) {}
   clearHelp();
   helpTimer = setTimeout(() => {
@@ -401,7 +441,9 @@ function supportsDeflateRaw() {
   }
 }
 
-function refresh() {
+// keepLaunch: 言語の切替だけで、リンクが同じ時に限り、起動後の案内と3秒の待ちを残す。
+function refresh(keepLaunch) {
+  const keep = !!keepLaunch && location.href === shownUrl;
   const gen = ++generation;
   const url = location.href;
   const hash = location.hash;
@@ -409,7 +451,7 @@ function refresh() {
   returnedFromLaunch = false;
   openUrl = '';
   syncOpen();
-  clearHelp();
+  if (!keep) clearHelp();
   shownUrl = url;
   reviewedUrl = '';
   copyButton.disabled = true;
@@ -476,6 +518,7 @@ copyButton.addEventListener('click', async () => {
       syncOpen();
     }
   }, 5000);
+  langButton.disabled = true;
   syncOpen();
   copyButton.disabled = true;
   setStatus(COPY_TEXT.writing);
@@ -486,7 +529,7 @@ copyButton.addEventListener('click', async () => {
   } catch (e) {
     ok = false;
   }
-  if (activeWrite === token) activeWrite = null;
+  if (activeWrite === token) { activeWrite = null; langButton.disabled = false; }
   syncOpen();
   if (gen !== generation || location.href !== target) {
     releaseStale();
@@ -498,6 +541,43 @@ copyButton.addEventListener('click', async () => {
   if (ok) { const seq = statusSeq; copyTimer = setTimeout(() => { if (seq === statusSeq) clearCopyStatus(); }, 4000); }
 });
 
+// Language toggle: swaps text in place only. No URL, history, storage or network use.
+const JA_NODES = new Map();
+const JA_LABEL = new Map();
+const JA_HREF = new Map();
+const TITLE_JA = document.title;
+const TITLE_EN = 'Receive specimens - MineralBox';
+for (const el of document.querySelectorAll('[data-en-label]')) JA_LABEL.set(el, el.getAttribute('aria-label'));
+for (const el of document.querySelectorAll('[data-en]')) {
+  JA_NODES.set(el, [...el.childNodes]);   // <wbr> などの元の子ノードごと控える
+  if (el.hasAttribute('data-href-en')) JA_HREF.set(el, el.getAttribute('href'));
+}
+
+function applyLanguage() {
+  document.documentElement.lang = IS_JA ? 'ja' : 'en';
+  document.title = IS_JA ? TITLE_JA : TITLE_EN;
+  for (const [el, ja] of JA_NODES) {
+    el.textContent = IS_JA ? '' : el.getAttribute('data-en');
+    if (IS_JA) el.append(...ja);   // replaceChildren は古いブラウザに無い
+    if (JA_HREF.has(el)) {
+      el.setAttribute('href', IS_JA ? JA_HREF.get(el) : el.getAttribute('data-href-en'));
+    }
+  }
+  for (const [el, ja] of JA_LABEL) el.setAttribute('aria-label', IS_JA ? ja : el.getAttribute('data-en-label'));
+  if (!openHelp.hidden) openHelp.textContent = helpText();
+  COPY_TEXT = copyTextFor(IS_JA);
+  langButton.textContent = IS_JA ? 'English' : '日本語';
+  langButton.lang = IS_JA ? 'en' : 'ja';
+}
+
+langButton.addEventListener('click', () => {
+  if (activeWrite) return;
+  IS_JA = !IS_JA;
+  applyLanguage();
+  refresh(true);
+});
+langButton.hidden = false;
+
 window.addEventListener('hashchange', syncIfChanged);
 window.addEventListener('popstate', syncIfChanged);
 window.addEventListener('pageshow', (event) => {
@@ -507,6 +587,11 @@ window.addEventListener('pageshow', (event) => {
   }
 });
 
+// 初期言語（または起動直後の印の言語）が英語なら、最初の描画の前に英語へ切り替える。
+if (startLanguage === 'en') {
+  IS_JA = false;
+  applyLanguage();
+}
 refresh();
 </script>
 
